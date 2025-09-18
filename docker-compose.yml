@@ -1,0 +1,25 @@
+version: '3.9'
+services:
+  db:
+    image: mysql:8.0
+    environment:
+      MYSQL_DATABASE: polyblog
+      MYSQL_USER: polyblog
+      MYSQL_PASSWORD: polyblog
+      MYSQL_ROOT_PASSWORD: root
+    ports: ["3306:3306"]
+  backend:
+    build: ./backend
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://db:3306/polyblog?createDatabaseIfNotExist=true
+      SPRING_DATASOURCE_USERNAME: polyblog
+      SPRING_DATASOURCE_PASSWORD: polyblog
+    ports: ["8081:8081"]
+    depends_on: [db]
+  web:
+    image: node:20
+    working_dir: /app
+    volumes: ["./web:/app"]
+    command: sh -c "npm i && npm run dev -- --host 0.0.0.0"
+    ports: ["5175:5173"]
+    depends_on: [backend]
